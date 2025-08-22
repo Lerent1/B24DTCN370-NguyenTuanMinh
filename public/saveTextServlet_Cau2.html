@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>document</title>
+</head>
+<body>
+  <h2>Nhap noi dung de ghi vao file file</h2>
+  <form id="infoForm">
+    <textarea name= "content" style="width: 500px; height: 100px;"></textarea><br><br>
+    <button type="submit">Ghi va tai file</button>
+  </form>
+
+  <div id="downloadLink"></div>
+
+  <script>
+    document.getElementById("infoForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const data = {};
+      formData.forEach((value, key) => data[key] = value);
+
+      if(!data.content || data.content.trim() === ""){
+        alert("Hay nhap noi dung");
+        return;
+      }
+
+      data.filename = "output.txt";
+
+      try {
+        const response = await fetch('/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if(result.ok){
+          const a = document.createElement('a');
+          a.href = result.downloadUrl;
+          a.download = data.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          document.getElementById('downloadLink').innerHTML = `<p>Ghi thanh cong, File se tu tai ve</p>`;
+        } else {
+          alert("Ghi that bai: " + (result.message || ""));
+        }
+      } catch(err){
+        alert("Loi");
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
